@@ -2,7 +2,7 @@ import cp from 'node:child_process';
 import path from 'node:path';
 import util from 'node:util';
 
-const execAsync = util.promisify(cp.exec);
+const execFileAsync = util.promisify(cp.execFile);
 
 interface FileDialogOptions {
   multiple?: boolean;
@@ -63,10 +63,13 @@ const buildFilterString = (filter: string): string => {
 
 const checkPowerShellAvailable = async (): Promise<boolean> => {
   try {
-    const { stdout } = await execAsync('powershell.exe -Command "echo test"', {
-      timeout: 5000
-    });
-    return stdout.trim() === 'test';
+    const stdout = await execFileAsync(
+      'powershell.exe',
+      ['-NoProfile', '-Command', 'Write-Output test'],
+      { timeout: 5000 }
+    );
+
+    return (typeof stdout === 'string' ? stdout : stdout.stdout).trim() === 'test';
   } catch {
     return false;
   }
